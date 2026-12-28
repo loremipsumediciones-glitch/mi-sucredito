@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Control SuCrédito — Cely & Mamá</title>
+  <style>
+    :root {
+      --bg: #f4f6fb;
+      --card: #ffffff;
+      --ink: #1a202c;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --cely: #7c3aed;
+      --cely-bg: #f3efff;
+      --mama: #0f766e;
+      --mama-bg: #ecfdf8;
+      --share: #b45309;
+      --share-bg: #fef3c7;
+      --accent: #eab308;
+      --danger: #dc2626;
+      --ok: #15803d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 50px;
+    }
+    header {
+      background: #1a202c;
+      color: #fff;
+      padding: 16px;
+      border-bottom: 4px solid var(--accent);
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    header h1 { margin: 0; font-size: 19px; }
+    header .sub { font-size: 12.5px; color: #cbd5e1; }
+    .sync-pill {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: #f8fafc;
+    }
+    nav {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 12px 0 6px;
+    }
+    nav button {
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 13.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    nav button.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .tab { display: none; margin-top: 10px; }
+    .tab.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 16px; }
+    .month-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .month-bar .ctl { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .btn.primary { background: var(--cely); color: #fff; border-color: var(--cely); }
+    .btn.dark { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .btn.danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .kpi {
+      border-radius: 12px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: #f8fafc;
+    }
+    .kpi.cely { background: var(--cely-bg); border-color: #ddd6fe; }
+    .kpi.mama { background: var(--mama-bg); border-color: #99f6e4; }
+    .kpi .lbl { font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em; font-weight: 700; color: var(--muted); }
+    .kpi.cely .lbl { color: var(--cely); }
+    .kpi.mama .lbl { color: var(--mama); }
+    .kpi .val { font-size: 23px; font-weight: 800; margin-top: 3px; font-variant-numeric: tabular-nums; }
+    .kpi .mini { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { font-size: 11px; text-transform: uppercase; color: var(--muted); background: #f8fafc; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .pill {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: none;
+    }
+    .pill.cely { background: var(--cely-bg); color: var(--cely); }
+    .pill.mama { background: var(--mama-bg); color: var(--mama); }
+    .pill.compartido { background: var(--share-bg); color: var(--share); }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 9px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .preview-box {
+      background: #fefce8;
+      border: 1px solid #fde047;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 13.5px;
+      margin: 12px 0;
+    }
+    .preview-box b { color: #713f12; }
+    .interest-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .interest-tag.free { background: #dcfce7; color: #166534; }
+    .interest-tag.yes { background: #fee2e2; color: #991b1b; }
+    .future-bar { display: flex; gap: 10px; flex-wrap: wrap; }
+    .future-chip {
+      flex: 1; min-width: 170px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fafbfc;
+    }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1a202c;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      display: none;
+      z-index: 999;
+    }
+    .small { font-size: 12px; color: var(--muted); }
+    .table-scroll { overflow-x: auto; }
+    @media (max-width: 680px) {
+      .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      header, nav, .no-print, #tab-nueva, #tab-pagos, #tab-config { display: none !important; }
+      body { background: #fff; padding: 0; }
+      .card { border: none; box-shadow: none; padding: 4px; }
+      #tab-resumen { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div>
+        <h1>💳 Control SuCrédito</h1>
+        <div class="sub">Cely & Mamá &nbsp;•&nbsp; Cierre día <span id="hdrCloseDay">23</span> &nbsp;•&nbsp; Sellado <span id="hdrSellado">1</span>%</div>
+      </div>
+      <div class="sync-pill" id="syncStatus">💾 Guardado local</div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <nav>
+      <button class="active" data-tab="resumen">📊 Resumen</button>
+      <button data-tab="nueva">➕ Paso por caja</button>
+      <button data-tab="pagos">💸 Pagos</button>
+      <button data-tab="config">⚙️ Config y Sheets</button>
+    </nav>
+
+    <!-- TAB: RESUMEN -->
+    <section id="tab-resumen" class="tab active">
+      <div class="card">
+        <div class="month-bar">
+          <div class="ctl">
+            <button class="btn no-print" id="prevMonth">◀</button>
+            <strong id="monthTitle" style="font-size:17px;min-width:190px;text-align:center;"></strong>
+            <button class="btn no-print" id="nextMonth">▶</button>
+          </div>
+          <div class="ctl no-print">
+            <button class="btn dark" onclick="window.print()">🖨️ Imprimir hoja</button>
+          </div>
+        </div>
+        <div id="monthMeta" class="small" style="margin-bottom:12px;"></div>
+
+        <div class="grid-3">
+          <div class="kpi">
+            <div class="lbl">Total a SuCrédito</div>
+            <div class="val" id="kpiTotal">$0,00</div>
+            <div class="mini" id="kpiTotalSub"></div>
+          </div>
+          <div class="kpi cely">
+            <div class="lbl">Parte de Cely</div>
+            <div class="val" id="kpiCely">$0,00</div>
+            <div class="mini" id="kpiCelySub"></div>
+          </div>
+          <div class="kpi mama">
+            <div class="lbl">Parte de Mamá</div>
+            <div class="val" id="kpiMama">$0,00</div>
+            <div class="mini" id="kpiMamaSub"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Detalle de compras del mes <span class="small no-print">(tocá la etiqueta para cambiar quién pagó)</span></h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Comercio / Nota</th>
+                <th>Cuota</th>
+                <th>Quién</th>
+                <th class="num">Monto</th>
+                <th class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="itemsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Impuestos y mantenimiento (fórmula exacta SuCrédito)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Concepto</th>
+              <th class="num">Cely</th>
+              <th class="num">Mamá</th>
+              <th class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody id="chargesBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card no-print">
+        <h2>Qué ya está comprometido en los próximos meses</h2>
+        <div class="future-bar" id="futureBar"></div>
+      </div>
+    </section>
+
+    <!-- TAB: NUEVA COMPRA / CALCULADORA -->
+    <section id="tab-nueva" class="tab">
+      <div class="card">
+        <h2>🛒 Calculadora "Paso por caja" + Cargar compra</h2>
+        <p class="small" style="margin-top:-6px;">Cargá lo que te dicen en caja (ej. contado $18.000, con interés $20.000 en 3 cuotas). La app sola reparte las cuotas según el cierre del día <b id="calcCloseDay">23</b> y suma el 1% de sellado.</p>
+
+        <form id="compraForm">
+          <div class="grid-2">
+            <div class="field">
+              <label>Fecha de compra</label>
+              <input type="date" id="cFecha" required />
+            </div>
+            <div class="field">
+              <label>¿Quién compró?</label>
+              <select id="cOwner">
+                <option value="cely">💜 Cely</option>
+                <option value="mama">💚 Mamá</option>
+                <option value="compartido">🤝 Compartido 50/50</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>Comercio</label>
+              <input type="text" id="cComercio" placeholder="Ej. Farmacia del Pueblo" required />
+            </div>
+            <div class="field">
+              <label>Nota (opcional)</label>
+              <input type="text" id="cNota" placeholder="Ej. Perfume, zapatillas..." />
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="field">
+              <label>Precio de contado ($)</label>
+              <input type="number" step="0.01" min="0" id="cContado" placeholder="18000" required />
+            </div>
+            <div class="field">
+              <label>Cantidad de cuotas</label>
+              <input type="number" min="1" max="36" id="cCuotas" value="1" required />
+            </div>
+            <div class="field">
+              <label>Total con interés ($)</label>
+              <input type="number" step="0.01" min="0" id="cTotal" placeholder="20000" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label>O escribí el valor de cada cuota ($)</label>
+              <input type="number" step="0.01" min="0" id="cCuotaVal" placeholder="Se calcula solo" />
+            </div>
+            <div class="field">
+              <label>N° comprobante (opcional)</label>
+              <input type="text" id="cComp" placeholder="Ej. 4399" />
+            </div>
+          </div>
+
+          <div class="preview-box" id="calcPreview">
+            Completá precio de contado y total para ver el interés real, cada cuota y en qué resumen cae.
+          </div>
+
+          <button type="submit" class="btn primary" style="padding:11px 18px;font-size:14.5px;">💾 Guardar compra</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- TAB: PAGOS -->
+    <section id="tab-pagos" class="tab">
+      <div class="card">
+        <h2>💸 Registrar pago o transferencia</h2>
+        <p class="small" style="margin-top:-6px;">Anotá cada vez que le transferís a tu mamá o se paga el resumen a SuCrédito. Así queda todo con fecha y nunca más se mezclan el 9 y el 25.</p>
+        <form id="pagoForm">
+          <div class="grid-2">
+            <div class="field">
+              <label>Fecha</label>
+              <input type="date" id="pFecha" required />
+            </div>
+            <div class="field">
+              <label>Tipo de pago</label>
+              <select id="pTipo">
+                <option value="cely_a_mama">Cely le pasó a Mamá</option>
+                <option value="pago_sucredito">Pago realizado a SuCrédito</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Resumen al que corresponde</label>
+              <input type="month" id="pMes" required />
+            </div>
+            <div class="field">
+              <label>Monto ($)</label>
+              <input type="number" step="0.01" min="0.01" id="pMonto" required />
+            </div>
+          </div>
+          <div class="field">
+            <label>Concepto / Referencia</label>
+            <input type="text" id="pNota" placeholder="Ej. Transf. Macro Res. 3 Cely" />
+          </div>
+          <button type="submit" class="btn primary">Registrar pago</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Historial de pagos</h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Fecha</th>
+                <th>Tipo</th>
+                <th>Resumen</th>
+                <th>Concepto</th>
+                <th class="num">Monto</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="pagosBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB: CONFIG -->
+    <section id="tab-config" class="tab">
+      <div class="card">
+        <h2>⚙️ Reglas de SuCrédito (editables si aumentan)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label>Día de cierre habitual</label>
+            <input type="number" min="1" max="28" id="cfgCierre" />
+          </div>
+          <div class="field">
+            <label>Mantenimiento de cuenta ($)</label>
+            <input type="number" step="0.01" min="0" id="cfgMant" />
+          </div>
+          <div class="field">
+            <label>IVA s/Cargos (%)</label>
+            <input type="number" step="0.01" min="0" id="cfgIva" />
+          </div>
+          <div class="field">
+            <label>Sellado Provincial (%)</label>
+            <input type="number" step="0.01" min="0" id="cfgSellado" />
+          </div>
+        </div>
+        <button class="btn primary" id="saveCfg">Guardar reglas</button>
+      </div>
+
+      <div class="card">
+        <h2>☁️ Conexión opcional con Google Sheets (Apps Script)</h2>
+        <p class="small">Si dejás esto vacío, la app guarda todo en este navegador. Si querés sincronizar entre compu y celu usando tu Google Sheet privado, pegá la URL de implementación y tu token secreto del archivo <code>Codigo.gs</code>.</p>
+        <div class="field">
+          <label>URL de la Web App de Apps Script</label>
+          <input type="url" id="cfgScriptUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <div class="field">
+          <label>Token secreto</label>
+          <input type="password" id="cfgToken" placeholder="Tu clave secreta" />
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn primary" id="saveSync">Guardar conexión</button>
+          <button class="btn" id="btnPull">⬇️ Traer de Sheets</button>
+          <button class="btn" id="btnPush">⬆️ Guardar en Sheets</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Respaldo local</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn" id="btnExport">Exportar respaldo (.json)</button>
+          <label class="btn" style="cursor:pointer;">
+            Importar respaldo (.json)
+            <input type="file" id="importFile" accept=".json" style="display:none;" />
+          </label>
+          <button class="btn danger" id="btnReset">Restaurar datos iniciales</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "sucredito_cely_v1";
+    const MONTH_NAMES = ["Enero","Febrero","Marzo","Abril","Mayo","Junio","Julio","Agosto","Septiembre","Octubre","Noviembre","Diciembre"];
+
+    const DEFAULT_STATE = {
+      config: {
+        cierreDia: 23,
+        mantenimiento: 10498.00,
+        ivaPct: 21,
+        selladoPct: 1,
+        scriptUrl: "",
+        token: ""
+      },
+      compras: [
+        { id:"c1",  fecha:"2026-09-26", comercio:"PIQUIYIN (CORDOBA 664)",        comprobante:"2673", owner:"cely", cuotas:3, precioContado:19800.00, totalFinanciado:19800.00, primerCierre:"2026-10", nota:"",               cuotasExactas:[6600.00, 6600.00, 6600.00] },
+        { id:"c2",  fecha:"2026-09-26", comercio:"LA CASA DE LAS GOLOSINAS",      comprobante:"4180", owner:"cely", cuotas:3, precioContado:38583.44, totalFinanciado:38583.44, primerCierre:"2026-10", nota:"",               cuotasExactas:[12861.15, 12861.15, 12861.14] },
+        { id:"c3",  fecha:"2026-09-30", comercio:"BAZAR YAPUR",                   comprobante:"3276", owner:"mama", cuotas:3, precioContado:21799.99, totalFinanciado:21799.99, primerCierre:"2026-10", nota:"",               cuotasExactas:[7266.66, 7266.66, 7266.67] },
+        { id:"c4",  fecha:"2026-10-30", comercio:"FARMACIA DEL PUEBLO JUJUY",     comprobante:"3739", owner:"mama", cuotas:3, precioContado:31555.33, totalFinanciado:31555.33, primerCierre:"2026-11", nota:"",               cuotasExactas:[10518.44, 10518.44, 10518.45] },
+        { id:"c5",  fecha:"2026-10-30", comercio:"FARMACIA DEL PUEBLO JUJUY",     comprobante:"4940", owner:"mama", cuotas:3, precioContado:7972.00,  totalFinanciado:7972.00,  primerCierre:"2026-11", nota:"",               cuotasExactas:[2657.33, 2657.33, 2657.34] },
+        { id:"c6",  fecha:"2026-11-07", comercio:"FARMACIA DEL PUEBLO ALEM",      comprobante:"7158", owner:"cely", cuotas:3, precioContado:14404.00, totalFinanciado:14404.00, primerCierre:"2026-11", nota:"Perfume regalo", cuotasExactas:[4801.33, 4801.33, 4801.34] },
+        { id:"c7",  fecha:"2026-11-28", comercio:"FARMACIA DEL PUEBLO ALEM",      comprobante:"1219", owner:"mama", cuotas:3, precioContado:54373.18, totalFinanciado:54373.18, primerCierre:"2026-12", nota:"",               cuotasExactas:[18124.39, 18124.39, 18124.40] },
+        { id:"c8",  fecha:"2026-12-21", comercio:"SPORTING I",                    comprobante:"0768", owner:"cely", cuotas:3, precioContado:21999.00, totalFinanciado:21999.00, primerCierre:"2026-12", nota:"",               cuotasExactas:[7333.00, 7333.00, 7333.00] },
+        { id:"c9",  fecha:"2026-12-21", comercio:"PIQUIYIN (MAIPU 245)",          comprobante:"4399", owner:"cely", cuotas:3, precioContado:62100.00, totalFinanciado:62100.00, primerCierre:"2026-12", nota:"",               cuotasExactas:[20700.00, 20700.00, 20700.00] },
+        { id:"c10", fecha:"2026-12-21", comercio:"FARMACIA DEL PUEBLO CENTRO",    comprobante:"4668", owner:"mama", cuotas:3, precioContado:18526.44, totalFinanciado:18526.44, primerCierre:"2026-12", nota:"",               cuotasExactas:[6175.48, 6175.48, 6175.48] },
+        { id:"c11", fecha:"2026-12-21", comercio:"PIQUIYIN (MAIPU 9)",            comprobante:"6329", owner:"mama", cuotas:1, precioContado:10000.00, totalFinanciado:10000.00, primerCierre:"2026-12", nota:"Ojotas",         cuotasExactas:[10000.00] },
+        { id:"c12", fecha:"2026-12-21", comercio:"FARMACIA DEL PUEBLO CENTRO",    comprobante:"6784", owner:"cely", cuotas:1, precioContado:8123.00,  totalFinanciado:8123.00,  primerCierre:"2026-12", nota:"Perfume",        cuotasExactas:[8123.00] },
+        { id:"c13", fecha:"2026-12-21", comercio:"ZOOM",                          comprobante:"9425", owner:"mama", cuotas:1, precioContado:8980.00,  totalFinanciado:8980.00,  primerCierre:"2026-12", nota:"",               cuotasExactas:[8980.00] },
+        { id:"c14", fecha:"2026-12-27", comercio:"FARMACIA DEL PUEBLO (LAPRIDA)", comprobante:"",     owner:"cely", cuotas:1, precioContado:8136.00,  totalFinanciado:8136.00,  primerCierre:"2027-01", nota:"Mail del 27/12", cuotasExactas:[8136.00] }
+      ],
+      pagos: [
+        { id:"p1", fecha:"2026-10-30", tipo:"pago_sucredito", mes:"2026-10", monto:61034.69, nota:"Pago Res. 1 — Sucursal Tucumán" },
+        { id:"p2", fecha:"2026-12-05", tipo:"pago_sucredito", mes:"2026-11", monto:66957.98, nota:"Pago Res. 2 — Hiperlibertad Roca" }
+      ]
+    };
+
+    let state = loadState();
+    let currentYM = "2026-12";
+
+    function round2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+    function fmt(n) {
+      return Number(n || 0).toLocaleString("es-AR", { style:"currency", currency:"ARS", minimumFractionDigits:2, maximumFractionDigits:2 });
+    }
+    function fmtDateAR(iso) {
+      if (!iso) return "";
+      const [y, m, d] = iso.split("-");
+      return `${d}/${m}/${y}`;
+    }
+    function addMonths(ym, delta) {
+      const [y, m] = ym.split("-").map(Number);
+      const dt = new Date(y, m - 1 + delta, 1);
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+    }
+    function diffMonths(ymA, ymB) {
+      const [ya, ma] = ymA.split("-").map(Number);
+      const [yb, mb] = ymB.split("-").map(Number);
+      return (yb - ya) * 12 + (mb - ma);
+    }
+    function ymLabel(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return `Cierre ${MONTH_NAMES[m - 1]} ${y}`;
+    }
+    function payMonthLabel(ym) {
+      const pay = addMonths(ym, 1);
+      const [y, m] = pay.split("-").map(Number);
+      return `~10/${String(m).padStart(2, "0")}/${y}`;
+    }
+    function closingMonthForDate(isoDate, cierreDia) {
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const base = `${y}-${String(m).padStart(2, "0")}`;
+      return d > cierreDia ? addMonths(base, 1) : base;
+    }
+    function installmentAmount(compra, idx0) {
+      if (Array.isArray(compra.cuotasExactas) && compra.cuotasExactas[idx0] != null) {
+        return Number(compra.cuotasExactas[idx0]);
+      }
+      const total = Number(compra.totalFinanciado || 0);
+      const q = Number(compra.cuotas || 1);
+      const base = Math.floor((total / q) * 100) / 100;
+      if (idx0 === q - 1) return round2(total - base * (q - 1));
+      return base;
+    }
+
+    function computeMonth(ym) {
+      const cfg = state.config;
+      const items = [];
+      let celyCons = 0, mamaCons = 0;
+
+      for (const c of state.compras) {
+        const idx0 = diffMonths(c.primerCierre, ym);
+        if (idx0 >= 0 && idx0 < c.cuotas) {
+          const monto = installmentAmount(c, idx0);
+          items.push({ compra: c, num: idx0 + 1, totalCuotas: c.cuotas, monto });
+          if (c.owner === "cely") celyCons += monto;
+          else if (c.owner === "mama") mamaCons += monto;
+          else {
+            const half = Math.floor(Math.round(monto * 100) / 2) / 100;
+            celyCons += half;
+            mamaCons += round2(monto - half);
+          }
+        }
+      }
+
+      celyCons = round2(celyCons);
+      mamaCons = round2(mamaCons);
+      const totalCons = round2(celyCons + mamaCons);
+
+      const mant = round2(cfg.mantenimiento);
+      const iva = round2(mant * (cfg.ivaPct / 100));
+      const selladoTotal = round2((totalCons + mant + iva) * (cfg.selladoPct / 100));
+      const totalResumen = round2(totalCons + mant + iva + selladoTotal);
+
+      const celySelladoCons = round2(celyCons * (cfg.selladoPct / 100));
+      const mamaSelladoCons = round2(mamaCons * (cfg.selladoPct / 100));
+      const selladoMant = round2(selladoTotal - celySelladoCons - mamaSelladoCons);
+
+      const fijoTotal = round2(mant + iva + selladoMant);
+      const celyFijo = Math.floor(Math.round(fijoTotal * 100) / 2) / 100;
+      const mamaFijo = round2(fijoTotal - celyFijo);
+
+      const celyTotal = round2(celyCons + celySelladoCons + celyFijo);
+      const mamaTotal = round2(totalResumen - celyTotal);
+
+      const celyPaid = round2(state.pagos.filter(p => p.mes === ym && p.tipo === "cely_a_mama").reduce((s, p) => s + Number(p.monto), 0));
+      const cardPaid = round2(state.pagos.filter(p => p.mes === ym && p.tipo === "pago_sucredito").reduce((s, p) => s + Number(p.monto), 0));
+
+      return { items, celyCons, mamaCons, totalCons, mant, iva, selladoTotal, celySelladoCons, mamaSelladoCons, selladoMant, fijoTotal, celyFijo, mamaFijo, celyTotal, mamaTotal, totalResumen, celyPaid, cardPaid };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSyncBadge();
+    }
+    function updateSyncBadge() {
+      const el = document.getElementById("syncStatus");
+      el.textContent = state.config.scriptUrl && state.config.token ? "☁️ Sheets configurado" : "💾 Guardado local";
+    }
+    function toast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => t.style.display = "none", 2600);
+    }
+
+    function renderResumen() {
+      const d = computeMonth(currentYM);
+      document.getElementById("hdrCloseDay").textContent = state.config.cierreDia;
+      document.getElementById("hdrSellado").textContent = state.config.selladoPct;
+      document.getElementById("calcCloseDay").textContent = state.config.cierreDia;
+      document.getElementById("monthTitle").textContent = ymLabel(currentYM);
+      document.getElementById("monthMeta").textContent =
+        `Fecha de cierre: ${String(state.config.cierreDia).padStart(2,"0")}/${currentYM.split("-")[1]}/${currentYM.split("-")[0]}  •  Pago sin recargo aprox.: ${payMonthLabel(currentYM)}  •  ${d.items.length} movimiento(s)`;
+
+      document.getElementById("kpiTotal").textContent = fmt(d.totalResumen);
+      document.getElementById("kpiTotalSub").textContent = d.cardPaid > 0 ? `Pagado a SuCrédito: ${fmt(d.cardPaid)}` : `Consumos: ${fmt(d.totalCons)}`;
+
+      document.getElementById("kpiCely").textContent = fmt(d.celyTotal);
+      document.getElementById("kpiCelySub").textContent = d.celyPaid > 0
+        ? `Pasaste: ${fmt(d.celyPaid)} • Resta: ${fmt(round2(d.celyTotal - d.celyPaid))}`
+        : `Consumos: ${fmt(d.celyCons)}`;
+
+      document.getElementById("kpiMama").textContent = fmt(d.mamaTotal);
+      document.getElementById("kpiMamaSub").textContent = `Consumos: ${fmt(d.mamaCons)}`;
+
+      const ownerLabel = { cely:"Cely", mama:"Mamá", compartido:"50/50" };
+      const body = document.getElementById("itemsBody");
+      if (!d.items.length) {
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:18px;">No hay consumos en este mes.</td></tr>`;
+      } else {
+        body.innerHTML = d.items.sort((a,b) => a.compra.fecha.localeCompare(b.compra.fecha)).map(it => {
+          const c = it.compra;
+          const interes = round2(c.totalFinanciado - c.precioContado);
+          const intBadge = interes > 0.01 ? ` <span class="interest-tag yes">con int.</span>` : "";
+          const nota = c.nota ? ` <span class="small">(${c.nota})</span>` : "";
+          return `
+            <tr>
+              <td>${fmtDateAR(c.fecha)}</td>
+              <td><b>${escapeHtml(c.comercio)}</b>${nota}${intBadge}</td>
+              <td>${it.num}/${it.totalCuotas}${it.totalCuotas > 1 && it.num === it.totalCuotas ? " ✅" : ""}</td>
+              <td><button class="pill ${c.owner}" onclick="cycleOwner('${c.id}')">${ownerLabel[c.owner]}</button></td>
+              <td class="num">${fmt(it.monto)}</td>
+              <td class="no-print"><button class="btn danger" style="padding:3px 7px;font-size:12px;" onclick="deleteCompra('${c.id}')">✕</button></td>
+            </tr>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("chargesBody").innerHTML = `
+        <tr><td>Consumos</td><td class="num">${fmt(d.celyCons)}</td><td class="num">${fmt(d.mamaCons)}</td><td class="num">${fmt(d.totalCons)}</td></tr>
+        <tr><td>Sellado provincial (${state.config.selladoPct}% de consumos)</td><td class="num">${fmt(d.celySelladoCons)}</td><td class="num">${fmt(d.mamaSelladoCons)}</td><td class="num">${fmt(round2(d.celySelladoCons + d.mamaSelladoCons))}</td></tr>
+        <tr><td>Mantenimiento + IVA (${state.config.ivaPct}%) + su sellado (50/50)</td><td class="num">${fmt(d.celyFijo)}</td><td class="num">${fmt(d.mamaFijo)}</td><td class="num">${fmt(d.fijoTotal)}</td></tr>
+        <tr style="font-weight:800;border-top:2px solid var(--ink);"><td>TOTAL</td><td class="num">${fmt(d.celyTotal)}</td><td class="num">${fmt(d.mamaTotal)}</td><td class="num">${fmt(d.totalResumen)}</td></tr>
+      `;
+
+      const fBar = document.getElementById("futureBar");
+      const chips = [1, 2, 3].map(k => {
+        const ym = addMonths(currentYM, k);
+        const fd = computeMonth(ym);
+        return `
+          <div class="future-chip" style="cursor:pointer;" onclick="jumpMonth('${ym}')">
+            <div class="small" style="font-weight:700;">${ymLabel(ym)}</div>
+            <div style="font-size:18px;font-weight:800;margin:2px 0;">${fmt(fd.totalResumen)}</div>
+            <div class="small">Cely: ${fmt(fd.celyTotal)} &nbsp;•&nbsp; Mamá: ${fmt(fd.mamaTotal)}</div>
+          </div>
+        `;
+      }).join("");
+      fBar.innerHTML = chips;
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m]));
+    }
+
+    window.jumpMonth = function(ym) { currentYM = ym; renderResumen(); };
+    window.cycleOwner = function(id) {
+      const c = state.compras.find(x => x.id === id);
+      if (!c) return;
+      const order = ["cely", "mama", "compartido"];
+      c.owner = order[(order.indexOf(c.owner) + 1) % order.length];
+      saveState();
+      renderResumen();
+    };
+    window.deleteCompra = function(id) {
+      if (!confirm("¿Eliminar esta compra completa (todas sus cuotas)?")) return;
+      state.compras = state.compras.filter(x => x.id !== id);
+      saveState();
+      renderResumen();
+      toast("Compra eliminada");
+    };
+
+    function renderPagos() {
+      const body = document.getElementById("pagosBody");
+      const list = [...state.pagos].sort((a,b) => b.fecha.localeCompare(a.fecha));
+      if (!list.length) {
+        body.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">Sin pagos registrados.</td></tr>`;
+        return;
+      }
+      body.innerHTML = list.map(p => `
+        <tr>
+          <td>${fmtDateAR(p.fecha)}</td>
+          <td>${p.tipo === "cely_a_mama" ? "💜 Cely → Mamá" : "💳 Pago a SuCrédito"}</td>
+          <td>${ymLabel(p.mes)}</td>
+          <td>${escapeHtml(p.nota || "")}</td>
+          <td class="num"><b>${fmt(p.monto)}</b></td>
+          <td><button class="btn danger" style="padding:3px 7px;font-size:12px;" onclick="deletePago('${p.id}')">✕</button></td>
+        </tr>
+      `).join("");
+    }
+    window.deletePago = function(id) {
+      state.pagos = state.pagos.filter(x => x.id !== id);
+      saveState();
+      renderPagos();
+      renderResumen();
+    };
+
+    function updateCalcPreview() {
+      const fecha = document.getElementById("cFecha").value;
+      const contado = Number(document.getElementById("cContado").value) || 0;
+      const cuotas = Math.max(1, parseInt(document.getElementById("cCuotas").value, 10) || 1);
+      const total = Number(document.getElementById("cTotal").value) || 0;
+      const box = document.getElementById("calcPreview");
+      if (!fecha || total <= 0) {
+        box.innerHTML = "Completá fecha, precio de contado y total para ver el interés real, cada cuota y en qué resumen cae.";
+        return;
+      }
+      const primer = closingMonthForDate(fecha, state.config.cierreDia);
+      const cuotaVal = round2(total / cuotas);
+      const selladoMes = round2(cuotaVal * (state.config.selladoPct / 100));
+      const dif = round2(total - contado);
+      const pct = contado > 0 ? round2((dif / contado) * 100) : 0;
+      const tag = dif > 0.01
+        ? `<span class="interest-tag yes">Con interés: +${fmt(dif)} (+${pct}%)</span>`
+        : `<span class="interest-tag free">Sin interés 🎉</span>`;
+      box.innerHTML = `
+        <div style="margin-bottom:6px;">${tag}</div>
+        <div><b>${cuotas} cuota(s) de ${fmt(cuotaVal)}</b> &nbsp;(+ ~${fmt(selladoMes)} sellado/mes = <b>${fmt(round2(cuotaVal + selladoMes))}</b> real en tu bolsillo)</div>
+        <div style="margin-top:4px;">Entra en: <b>${ymLabel(primer)}</b> (se paga aprox. ${payMonthLabel(primer)})</div>
+      `;
+    }
+
+    function syncTotalFromCuota() {
+      const q = Math.max(1, parseInt(document.getElementById("cCuotas").value, 10) || 1);
+      const cv = Number(document.getElementById("cCuotaVal").value) || 0;
+      if (cv > 0) document.getElementById("cTotal").value = round2(cv * q);
+      updateCalcPreview();
+    }
+    function syncCuotaFromTotal() {
+      const q = Math.max(1, parseInt(document.getElementById("cCuotas").value, 10) || 1);
+      const tot = Number(document.getElementById("cTotal").value) || 0;
+      if (tot > 0) document.getElementById("cCuotaVal").value = round2(tot / q);
+      updateCalcPreview();
+    }
+
+    function fillConfig() {
+      document.getElementById("cfgCierre").value = state.config.cierreDia;
+      document.getElementById("cfgMant").value = state.config.mantenimiento;
+      document.getElementById("cfgIva").value = state.config.ivaPct;
+      document.getElementById("cfgSellado").value = state.config.selladoPct;
+      document.getElementById("cfgScriptUrl").value = state.config.scriptUrl || "";
+      document.getElementById("cfgToken").value = state.config.token || "";
+      updateSyncBadge();
+    }
+
+    // Events
+    document.querySelectorAll("nav button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+    document.getElementById("prevMonth").addEventListener("click", () => { currentYM = addMonths(currentYM, -1); renderResumen(); });
+    document.getElementById("nextMonth").addEventListener("click", () => { currentYM = addMonths(currentYM, 1); renderResumen(); });
+
+    ["cFecha","cContado","cCuotas","cTotal"].forEach(id => document.getElementById(id).addEventListener("input", () => {
+      if (id === "cTotal" || id === "cCuotas") syncCuotaFromTotal();
+      else updateCalcPreview();
+    }));
+    document.getElementById("cCuotaVal").addEventListener("input", syncTotalFromCuota);
+    document.getElementById("cContado").addEventListener("change", () => {
+      if (!document.getElementById("cTotal").value) {
+        document.getElementById("cTotal").value = document.getElementById("cContado").value;
+        syncCuotaFromTotal();
+      }
+    });
+
+    document.getElementById("compraForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const fecha = document.getElementById("cFecha").value;
+      const owner = document.getElementById("cOwner").value;
+      const comercio = document.getElementById("cComercio").value.trim().toUpperCase();
+      const nota = document.getElementById("cNota").value.trim();
+      const contado = round2(document.getElementById("cContado").value);
+      const cuotas = Math.max(1, parseInt(document.getElementById("cCuotas").value, 10) || 1);
+      const total = round2(document.getElementById("cTotal").value);
+      const comp = document.getElementById("cComp").value.trim();
+      const primerCierre = closingMonthForDate(fecha, state.config.cierreDia);
+
+      state.compras.push({
+        id: "c" + Date.now(),
+        fecha, comercio, comprobante: comp, owner, cuotas,
+        precioContado: contado, totalFinanciado: total, primerCierre, nota
+      });
+      saveState();
+      currentYM = primerCierre;
+      renderResumen();
+      e.target.reset();
+      document.getElementById("cFecha").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("cCuotas").value = 1;
+      updateCalcPreview();
+      toast(`Guardada en ${ymLabel(primerCierre)} ✅`);
+      document.querySelector('nav button[data-tab="resumen"]').click();
+    });
+
+    document.getElementById("pagoForm").addEventListener("submit", e => {
+      e.preventDefault();
+      state.pagos.push({
+        id: "p" + Date.now(),
+        fecha: document.getElementById("pFecha").value,
+        tipo: document.getElementById("pTipo").value,
+        mes: document.getElementById("pMes").value,
+        monto: round2(document.getElementById("pMonto").value),
+        nota: document.getElementById("pNota").value.trim()
+      });
+      saveState();
+      renderPagos();
+      renderResumen();
+      e.target.reset();
+      document.getElementById("pFecha").value = new Date().toISOString().slice(0, 10);
+      document.getElementById("pMes").value = currentYM;
+      toast("Pago registrado 💸");
+    });
+
+    document.getElementById("saveCfg").addEventListener("click", () => {
+      state.config.cierreDia = Math.min(28, Math.max(1, parseInt(document.getElementById("cfgCierre").value, 10) || 23));
+      state.config.mantenimiento = round2(document.getElementById("cfgMant").value);
+      state.config.ivaPct = Number(document.getElementById("cfgIva").value) || 0;
+      state.config.selladoPct = Number(document.getElementById("cfgSellado").value) || 0;
+      saveState();
+      renderResumen();
+      toast("Reglas guardadas ✅");
+    });
+
+    document.getElementById("saveSync").addEventListener("click", () => {
+      state.config.scriptUrl = document.getElementById("cfgScriptUrl").value.trim();
+      state.config.token = document.getElementById("cfgToken").value.trim();
+      saveState();
+      toast("Conexión guardada");
+    });
+
+    document.getElementById("btnPush").addEventListener("click", async () => {
+      const { scriptUrl, token } = state.config;
+      if (!scriptUrl || !token) return toast("Completá URL y Token primero");
+      try {
+        const res = await fetch(scriptUrl, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ token, action: "save", data: { config: { ...state.config, scriptUrl:"", token:"" }, compras: state.compras, pagos: state.pagos } })
+        });
+        const j = await res.json();
+        toast(j.ok ? "Guardado en Google Sheets ☁️" : "Error: " + (j.error || "token inválido"));
+      } catch (err) { toast("No se pudo conectar con Sheets"); }
+    });
+
+    document.getElementById("btnPull").addEventListener("click", async () => {
+      const { scriptUrl, token } = state.config;
+      if (!scriptUrl || !token) return toast("Completá URL y Token primero");
+      try {
+        const res = await fetch(`${scriptUrl}?action=load&token=${encodeURIComponent(token)}`);
+        const j = await res.json();
+        if (j.ok && j.data) {
+          state.compras = j.data.compras || state.compras;
+          state.pagos = j.data.pagos || state.pagos;
+          if (j.data.config) Object.assign(state.config, j.data.config, { scriptUrl, token });
+          saveState(); fillConfig(); renderResumen(); renderPagos();
+          toast("Datos actualizados desde Sheets ☁️");
+        } else { toast("Error: " + (j.error || "sin datos")); }
+      } catch (err) { toast("No se pudo traer datos de Sheets"); }
+    });
+
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type:"application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `sucredito-respaldo-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+    });
+    document.getElementById("importFile").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const parsed = JSON.parse(r.result);
+          if (parsed.compras && parsed.config) {
+            state = parsed;
+            saveState(); fillConfig(); renderResumen(); renderPagos();
+            toast("Respaldo importado ✅");
+          }
+        } catch { toast("Archivo inválido"); }
+      };
+      r.readAsText(file);
+    });
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!confirm("¿Restaurar los datos iniciales de ejemplo?")) return;
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState(); fillConfig(); renderResumen(); renderPagos();
+      toast("Datos restaurados");
+    });
+
+    // Init
+    const today = new Date().toISOString().slice(0, 10);
+    document.getElementById("cFecha").value = today;
+    document.getElementById("pFecha").value = today;
+    document.getElementById("pMes").value = currentYM;
+    fillConfig();
+    renderResumen();
+    renderPagos();
+  </script>
+</body>
+</html>
